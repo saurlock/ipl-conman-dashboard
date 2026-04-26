@@ -1,0 +1,26 @@
+# Render Blueprint — deploy this whole repo with one click.
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: ipl-conman-dashboard
+    runtime: python
+    plan: free                       # bump to 'starter' if you outgrow free tier
+    region: oregon                   # change to 'frankfurt' / 'singapore' if needed
+    buildCommand: "pip install --upgrade pip && pip install -r requirements.txt"
+    startCommand: >
+      streamlit run app.py
+      --server.port $PORT
+      --server.address 0.0.0.0
+      --server.headless true
+      --server.enableCORS false
+      --server.enableXsrfProtection false
+      --browser.gatherUsageStats false
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.10
+      - key: STREAMLIT_SERVER_FILE_WATCHER_TYPE
+        value: none                  # Render's filesystem doesn't support inotify
+      - key: PYTHONUNBUFFERED
+        value: "1"
+    autoDeploy: true                 # redeploy on every git push
